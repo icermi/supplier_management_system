@@ -6,6 +6,10 @@ const migration = readFileSync(
   new URL('../../supabase/migrations/20260921011822_centralize_shared_state.sql', import.meta.url),
   'utf8',
 ).toLowerCase();
+const accountProvisioningMigration = readFileSync(
+  new URL('../../supabase/migrations/202612040001_grant_account_provisioning_profile_access.sql', import.meta.url),
+  'utf8',
+).toLowerCase();
 const rlsMigration = readFileSync(
   new URL('../../supabase/migrations/20260921013124_consolidate_application_rls.sql', import.meta.url),
   'utf8',
@@ -57,6 +61,11 @@ test('narrows Data API privileges and enables live table publication', () => {
   assert.match(migration, /revoke all on function public\.handle_application_auth_user\(\) from public, anon, authenticated/);
   assert.match(migration, /alter publication supabase_realtime add table public\.application_records/);
   assert.match(migration, /alter publication supabase_realtime add table public\.app_profiles/);
+});
+
+test('grants the server role only the app-profile privileges required for account provisioning', () => {
+  const grants = [...accountProvisioningMigration.matchAll(/grant\b[^;]*;/g)].map(([grant]) => grant.trim());
+  assert.deepEqual(grants, ['grant select, update, delete on table public.app_profiles to service_role;']);
 });
 
 test('keeps the migration non-destructive to stored business rows', () => {
