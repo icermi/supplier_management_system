@@ -29,7 +29,7 @@ create policy "partner_compliance_documents_select"
   on storage.objects for select to authenticated
   using (
     bucket_id = 'partner-compliance-documents'
-    and private.is_confirmed_mgenesis_user()
+    and public.is_confirmed_mgenesis_user()
     and exists (
       select 1 from public.app_profiles p
       where p.email = private.my_app_email()
@@ -41,7 +41,7 @@ create policy "partner_compliance_documents_insert"
   on storage.objects for insert to authenticated
   with check (
     bucket_id = 'partner-compliance-documents'
-    and private.is_confirmed_mgenesis_user()
+    and public.is_confirmed_mgenesis_user()
     and exists (
       select 1 from public.app_profiles p
       where p.email = private.my_app_email()
@@ -53,7 +53,7 @@ create policy "partner_compliance_documents_delete"
   on storage.objects for delete to authenticated
   using (
     bucket_id = 'partner-compliance-documents'
-    and private.is_confirmed_mgenesis_user()
+    and public.is_confirmed_mgenesis_user()
     and exists (
       select 1 from public.app_profiles p
       where p.email = private.my_app_email()
