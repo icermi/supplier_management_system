@@ -9,3 +9,5 @@ graphify-out/
 .env.local
 .env.*.local
 scripts/supabase-import/company-aliases.json
+.vercel
+.env*
