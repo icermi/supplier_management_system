@@ -16,6 +16,7 @@ import { getLoginAudience } from './utils/pageRouting';
 import { isSupabaseConfigured, supabase } from './services/supabaseClient';
 import { getSupabaseSessionEmail } from './services/supabasePasswordAuth';
 import { createAccount } from './features/account-management/services/createAccount';
+import { deleteAccount } from './features/account-management/services/deleteAccount';
 import {
   APPLICATION_PROFILES_CHANGED_EVENT,
   APPLICATION_RECORD_CHANGED_EVENT,
@@ -1254,6 +1255,15 @@ export default function App() {
           const created = await createAccount(newProfile, password);
           setAccounts((current) => [...current.filter((item) => item.email !== created.email), created]);
           logAdminActivity('Created employee account', 'Created a login and access profile');
+        }}
+        onDeleteAccount={async (email) => {
+          if (isSupabaseConfigured) {
+            await deleteAccount(email);
+            setAccounts((current) => current.filter((item) => item.email !== email));
+            logAdminActivity('Deleted employee account', 'Removed the login and access profile');
+            return;
+          }
+          saveAccounts(accounts.filter((item) => item.email !== email));
         }}
         isAdmin={isAdmin}
         currentUserEmail={account || ''}
