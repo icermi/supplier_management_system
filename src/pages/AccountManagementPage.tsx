@@ -12,6 +12,7 @@ interface AccountManagementPageProps {
   accounts: AccountProfile[];
   onUpdateAccounts: (accounts: AccountProfile[]) => void;
   onCreateAccount: (profile: AccountProfile, password: string) => Promise<void>;
+  onDeleteAccount: (email: string) => Promise<void>;
   isAdmin: boolean;
   currentUserEmail: string;
   departmentPermissions: Record<string, { pages: PageModuleKey[]; surveyTypes: SurveyType[] }>;
@@ -51,6 +52,7 @@ export function AccountManagementPage({
   accounts, 
   onUpdateAccounts, 
   onCreateAccount,
+  onDeleteAccount,
   isAdmin, 
   currentUserEmail,
   departmentPermissions,
@@ -69,6 +71,7 @@ export function AccountManagementPage({
   const [password, setPassword] = useState('');
   const [saveError, setSaveError] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+  const [deletingEmail, setDeletingEmail] = useState<string | null>(null);
   const creationPending = useRef(false);
   const [creationSuccess, setCreationSuccess] = useState(false);
   const [role, setRole] = useState<AccountProfile['role']>('Employee');
@@ -303,14 +306,20 @@ export function AccountManagementPage({
     setIsAddOpen(false);
   };
 
-  const handleDelete = (targetEmail: string) => {
+  const handleDelete = async (targetEmail: string) => {
     const target = accounts.find(a => a.email === targetEmail);
     if (target && !canDeleteAccount(target)) {
       alert('You cannot remove your own account or another account that shares your access level.');
       return;
     }
-    if (window.confirm(`Are you sure you want to remove ${targetEmail}?`)) {
-      onUpdateAccounts(accounts.filter(a => a.email !== targetEmail));
+    if (!window.confirm(`Are you sure you want to remove ${targetEmail}?`)) return;
+    setDeletingEmail(targetEmail);
+    try {
+      await onDeleteAccount(targetEmail);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Unable to delete the account.');
+    } finally {
+      setDeletingEmail(null);
     }
   };
 
@@ -516,11 +525,13 @@ export function AccountManagementPage({
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(acc.email)}
-                        disabled={!canDeleteAccount(acc)}
+                        onClick={() => void handleDelete(acc.email)}
+                        disabled={!canDeleteAccount(acc) || deletingEmail === acc.email}
                         aria-label="Delete Account"
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-slate-400"
-                        title={canDeleteAccount(acc)
+                        title={deletingEmail === acc.email
+                          ? 'Deleting account'
+                          : canDeleteAccount(acc)
                           ? 'Delete Account'
                           : 'Delete Account unavailable for your own account or an account with the same role'}
                       >
