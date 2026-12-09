@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://supplier-management-system-pr-2.onrender.com/api/:path*"
+      "destination": "https://supplier-management-system-ozaj.onrender.com/api/:path*"
     },
     {
       "source": "/((?!api(?:/|$)).*)",
