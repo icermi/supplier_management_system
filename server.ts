@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { accountProvisioningClient, accountRequestErrorHandler, createAccountHandler } from './server/createAccount';
+import { deleteAccountHandler } from './server/deleteAccount';
 import { loadServerEnvironment, publicRuntimeConfig } from './server/environment';
 import { createResponseCacheHandler } from './server/responseCache';
 
@@ -16,6 +17,8 @@ async function startServer() {
 
   app.post('/api/admin/accounts', express.json({ limit: '8kb' }),
     createAccountHandler(accountProvisioningClient(env)));
+  app.delete('/api/admin/accounts', express.json({ limit: '8kb' }),
+    deleteAccountHandler(accountProvisioningClient(env)));
   app.use('/api/admin/accounts', accountRequestErrorHandler);
 
   // Simple API route example / health-check
