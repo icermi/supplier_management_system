@@ -23,7 +23,7 @@ test('Foreign Supplier branch completion uses only mandatory Foreign requirement
   assert.doesNotMatch(foreignRulesMigration.match(/foreign_documents text\[\] := array\[([\s\S]*?)\];/i)?.[1] ?? '', /Other Documents|Confidentiality and Non-Disclosure Agreement/);
   assert.match(foreignRulesMigration, /extract\(year from expiry_date\) < extract\(year from current_date\) then branch_complete := false/i);
   assert.match(foreignRulesMigration, /local_documents text\[\] := array\[[\s\S]*?'Other Documents'/i);
-  assert.match(foreignRulesMigration, /private\.is_confirmed_mgenesis_user\(\)/i);
+  assert.match(foreignRulesMigration, /public\.is_confirmed_mgenesis_user\(\)/i);
   assert.match(foreignRulesMigration, /Document file uploaded:/i);
 });
 
